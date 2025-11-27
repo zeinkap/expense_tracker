@@ -60,8 +60,17 @@ export default function AddExpenseForm({ onSuccess, editData = null, initialDate
       return;
     }
 
-    // Create date in local time by appending time
-    const localDate = new Date(`${formData.date}T00:00:00`);
+    // Create date object
+    let localDate;
+    const today = getLocalDateString();
+
+    if (formData.date === today) {
+      // If adding for today, use current time
+      localDate = new Date();
+    } else {
+      // If adding for another day, default to midnight (or preserve existing behavior)
+      localDate = new Date(`${formData.date}T00:00:00`);
+    }
 
     const expenseData = {
       ...formData,

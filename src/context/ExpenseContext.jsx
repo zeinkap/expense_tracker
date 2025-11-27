@@ -53,6 +53,20 @@ export const ExpenseProvider = ({ children }) => {
         return saved ? JSON.parse(saved) : [];
     });
 
+    const [savingGoals, setSavingGoals] = useState(() => {
+        const saved = localStorage.getItem('savingGoals');
+        return saved ? JSON.parse(saved) : [];
+    });
+
+    const [theme, setTheme] = useState(() => {
+        return localStorage.getItem('theme') || 'dark';
+    });
+
+    const [celebrationHistory, setCelebrationHistory] = useState(() => {
+        const saved = localStorage.getItem('celebrationHistory');
+        return saved ? JSON.parse(saved) : [];
+    });
+
     useEffect(() => {
         localStorage.setItem('expenses', JSON.stringify(expenses));
     }, [expenses]);
@@ -72,6 +86,19 @@ export const ExpenseProvider = ({ children }) => {
     useEffect(() => {
         localStorage.setItem('recurringExpenses', JSON.stringify(recurringExpenses));
     }, [recurringExpenses]);
+
+    useEffect(() => {
+        localStorage.setItem('savingGoals', JSON.stringify(savingGoals));
+    }, [savingGoals]);
+
+    useEffect(() => {
+        localStorage.setItem('theme', theme);
+        document.documentElement.setAttribute('data-theme', theme);
+    }, [theme]);
+
+    useEffect(() => {
+        localStorage.setItem('celebrationHistory', JSON.stringify(celebrationHistory));
+    }, [celebrationHistory]);
 
     // Check streaks on load and when expenses change
     useEffect(() => {
@@ -325,6 +352,61 @@ export const ExpenseProvider = ({ children }) => {
         }
     };
 
+
+
+    // Saving Goals Functions
+    const addSavingGoal = (goal) => {
+        const newGoal = {
+            id: uuidv4(),
+            ...goal,
+            currentAmount: goal.currentAmount ? parseFloat(goal.currentAmount) : 0,
+            targetAmount: parseFloat(goal.targetAmount)
+        };
+        setSavingGoals(prev => [...prev, newGoal]);
+    };
+
+    const editSavingGoal = (id, updatedGoal) => {
+        setSavingGoals(prev => prev.map(goal =>
+            goal.id === id ? {
+                ...goal,
+                ...updatedGoal,
+                targetAmount: parseFloat(updatedGoal.targetAmount),
+                currentAmount: updatedGoal.currentAmount !== undefined ? parseFloat(updatedGoal.currentAmount) : goal.currentAmount
+            } : goal
+        ));
+    };
+
+    const deleteSavingGoal = (id) => {
+        setSavingGoals(prev => prev.filter(goal => goal.id !== id));
+    };
+
+    const updateSavingGoalAmount = (id, amount) => {
+        setSavingGoals(prev => prev.map(goal =>
+            goal.id === id ? { ...goal, currentAmount: parseFloat(amount) } : goal
+        ));
+    };
+
+    const toggleTheme = () => {
+        setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+    };
+
+    const addCelebration = (goal) => {
+        setCelebrationHistory(prev => {
+            // Check if this specific goal completion is already recorded (to prevent duplicates)
+            // We'll use a combination of goal ID and a recent timestamp check or just rely on the caller to only call this once
+            // For now, we'll just add it. The caller (SavingGoals) handles the "only once" logic.
+            const newCelebration = {
+                id: uuidv4(),
+                goalId: goal.id,
+                goalTitle: goal.title,
+                targetAmount: goal.targetAmount,
+                completedDate: new Date().toISOString(),
+                goalColor: goal.color
+            };
+            return [newCelebration, ...prev];
+        });
+    };
+
     const checkAndGenerateRecurringExpenses = () => {
         setRecurringExpenses(currentRecurring => {
             const today = startOfDay(new Date());
@@ -411,7 +493,17 @@ export const ExpenseProvider = ({ children }) => {
             addRecurringExpense,
             editRecurringExpense,
             deleteRecurringExpense,
-            toggleRecurringExpense
+            toggleRecurringExpense,
+            savingGoals,
+            addSavingGoal,
+            editSavingGoal,
+            deleteSavingGoal,
+            updateSavingGoalAmount,
+            updateSavingGoalAmount,
+            theme,
+            toggleTheme,
+            celebrationHistory,
+            addCelebration
         }}>
             {children}
         </ExpenseContext.Provider>

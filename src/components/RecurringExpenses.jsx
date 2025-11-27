@@ -3,11 +3,13 @@ import { useExpenses } from '../context/ExpenseContext';
 import { Plus, Edit2, Trash2, Play, Pause, Calendar, DollarSign, Repeat } from 'lucide-react';
 import { format } from 'date-fns';
 import RecurringExpenseForm from './RecurringExpenseForm';
+import ConfirmDialog from './ConfirmDialog';
 
 export default function RecurringExpenses() {
     const { recurringExpenses, deleteRecurringExpense, toggleRecurringExpense } = useExpenses();
     const [showForm, setShowForm] = useState(false);
     const [editingRecurring, setEditingRecurring] = useState(null);
+    const [deleteConfirm, setDeleteConfirm] = useState({ show: false, expenseId: null, expenseTitle: '' });
 
     const getFrequencyLabel = (frequency) => {
         const labels = {
@@ -32,6 +34,19 @@ export default function RecurringExpenses() {
     const handleCancel = () => {
         setShowForm(false);
         setEditingRecurring(null);
+    };
+
+    const handleDeleteClick = (recurring) => {
+        setDeleteConfirm({ show: true, expenseId: recurring.id, expenseTitle: recurring.category });
+    };
+
+    const handleDeleteConfirm = () => {
+        deleteRecurringExpense(deleteConfirm.expenseId);
+        setDeleteConfirm({ show: false, expenseId: null, expenseTitle: '' });
+    };
+
+    const handleDeleteCancel = () => {
+        setDeleteConfirm({ show: false, expenseId: null, expenseTitle: '' });
     };
 
     if (showForm) {
@@ -160,11 +175,7 @@ export default function RecurringExpenses() {
                                         <Edit2 size={16} />
                                     </button>
                                     <button
-                                        onClick={() => {
-                                            if (window.confirm('Are you sure you want to delete this recurring expense?')) {
-                                                deleteRecurringExpense(recurring.id);
-                                            }
-                                        }}
+                                        onClick={() => handleDeleteClick(recurring)}
                                         className="btn-icon"
                                         style={{ padding: '6px', color: '#f38ba8' }}
                                         title="Delete"
@@ -177,6 +188,17 @@ export default function RecurringExpenses() {
                     ))}
                 </div>
             )}
+
+            <ConfirmDialog
+                isOpen={deleteConfirm.show}
+                title="Delete Recurring Expense"
+                message={`Are you sure you want to delete the recurring expense "${deleteConfirm.expenseTitle}"? This action cannot be undone.`}
+                onConfirm={handleDeleteConfirm}
+                onCancel={handleDeleteCancel}
+                confirmText="Delete"
+                cancelText="Cancel"
+                danger={true}
+            />
         </div>
     );
 }

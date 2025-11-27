@@ -174,7 +174,7 @@ export default function ExpenseList() {
                     )}
                   </div>
                   <div className="text-sm text-muted" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    {format(new Date(expense.date), 'MMM d')}
+                    {format(new Date(expense.date), 'MMM d, h:mm a')}
                     {expense.note && (
                       <>
                         <span style={{ opacity: 0.5 }}>•</span>
